@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Know Your Girl</title>
+  <!-- Піксельний шрифт з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-cream: #f6efe2;
+      --wood-dark: #4a2e1d;
+      --wood-mid: #7a4c30;
+      --wood-light: #b8845d;
+      --panel-bg: #fff8eb;
+      --accent-pink: #e57a92;
+      --accent-pink-dark: #b84b66;
+      --accent-green: #6da36a;
+      --accent-green-dark: #467343;
+      --text-main: #3a2318;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 20% 20%, #fff7e6 0%, #f1e3cc 45%, #e2ccb0 100%);
+      color: var(--text-main);
+      font-family: 'VT323', monospace;
+      overflow-x: hidden;
+    }
+
+    .pixel-font {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.45;
+    }
+
+    .retro-panel {
+      background: var(--panel-bg);
+      border: 4px solid var(--wood-dark);
+      box-shadow:
+        0 6px 0 var(--wood-dark),
+        inset 0 3px 0 #ffffff,
+        inset 0 -3px 0 #eadbc3;
+      border-radius: 10px;
+    }
+
+    .retro-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      padding: 12px 16px;
+      border: 3px solid var(--wood-dark);
+      border-radius: 8px;
+      box-shadow: 0 4px 0 var(--wood-dark);
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+
+    .retro-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    .retro-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-dark);
+    }
+
+    .btn-green {
+      background: linear-gradient(180deg, #86c27e 0%, #639c5d 100%);
+      color: #fffdf5;
+      text-shadow: 1px 2px 0 #2f4f2c;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #f294a9 0%, #d9647f 100%);
+      color: #fffdf5;
+      text-shadow: 1px 2px 0 #7a293c;
+    }
+
+    .btn-wood {
+      background: linear-gradient(180deg, #d7a87e 0%, #b07a4f 100%);
+      color: #fffaf0;
+      text-shadow: 1px 2px 0 #4a2e1d;
+    }
+
+    .btn-cream {
+      background: linear-gradient(180deg, #fffdf7 0%, #eadbc3 100%);
+      color: var(--wood-dark);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border-radius: 6px;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      max-width: 780px;
+      aspect-ratio: 16 / 10;
+      background: #2f1d13;
+      border: 5px solid var(--wood-dark);
+      border-radius: 12px;
+      box-shadow:
+        0 10px 0 rgba(74, 46, 29, 0.35),
+        inset 0 0 0 3px #8a5a3c;
+      overflow: hidden;
+    }
+
+    .dpad-btn {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(180deg, #fff6e6 0%, #e4cfb0 100%);
+      border: 3px solid var(--wood-dark);
+      border-radius: 10px;
+      box-shadow: 0 4px 0 var(--wood-dark);
+      font-size: 20px;
+      color: var(--wood-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active,
+    .dpad-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--wood-dark);
+      background: linear-gradient(180deg, #f3dfd0 0%, #d8b594 100%);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    .sticker-img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 4px #fff) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .cheatsheet-link {
+      color: #b84b66;
+      font-weight: bold;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .cheatsheet-link:hover {
+      color: #7a293c;
+    }
+
+    .row{display:flex;flex-direction:column;gap:12px;width:100%;max-width:780px;align-items:stretch}
+    @media(min-width:620px){.row{flex-direction:row;align-items:center}.row .panel{flex:0 0 260px}.row .stage{flex:1}}
+    .panel{background:#fff8eb;border:4px solid #4a2e1d;box-shadow:0 6px 0 #4a2e1d;border-radius:8px;padding:14px;text-align:left;font-size:20px;line-height:1.3;color:#3a2318}
+    .panel p{margin:4px 0}
+    .stage{position:relative;width:100%;max-width:780px;aspect-ratio:16/10;border:5px solid #4a2e1d;border-radius:10px;overflow:hidden;box-shadow:0 8px 0 #4a2e1d;background:#000}
+    .stage canvas{width:100%;height:100%}
+    .popbox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:88%;max-width:420px;background:#fff8eb;border:4px solid #4a2e1d;border-radius:8px;box-shadow:0 6px 0 #4a2e1d;padding:14px 14px 14px;color:#3a2318;z-index:5;text-align:left}
+    .popbox h3{font:11px/1.6 'Press Start 2P',monospace;margin:0 0 8px;padding-right:24px}
+    .popbox p{font-size:18px;margin:6px 0;line-height:1.3}
+    .popbox .x{position:absolute;top:4px;right:8px;background:none;border:none;box-shadow:none;font-size:16px;color:#3a2318;padding:4px;margin:0;cursor:pointer}
+    .popbox .btns{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+    .popbox .btns .retro-btn{font-size:9px;padding:8px 10px}
+    .hidden{display:none!important}
+    [hidden]{display:none!important}
+      #dialog-overlay.big { top: 10px !important; bottom: 10px !important; left: 10px !important; right: 10px !important; display: flex; flex-direction: column; justify-content: space-between; }
+    #dialog-overlay.big > div:first-child { flex: 1; min-height: 0; width: 100%; flex-direction: column !important; align-items: stretch; }
+    #dialog-overlay.big #photo-box { display: flex; align-items: center; justify-content: center; }
+    #dialog-overlay.big #photo-box { width: 100% !important; height: 100% !important; flex: 1; min-height: 0; background: transparent; border: none; box-shadow: none; padding: 0; }
+    #dialog-overlay.big #dialog-sticker { width: auto; height: 100%; max-width: 100%; object-fit: contain; }
+    #dialog-overlay.big #previewCanvas { width: auto !important; height: 100% !important; aspect-ratio: 1; }
+    #dialog-overlay.big .min-w-0 { flex: 0 0 auto; }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start min-h-screen p-2 sm:p-4">
+
+  <div class="w-full max-w-4xl flex flex-col items-center gap-3">
+
+  <section id="page-start" class="flex flex-col items-center text-center gap-4 mt-10">
+    <h1 class="pixel-font text-lg sm:text-2xl text-[#b84b66] leading-relaxed">Know Your<br>Girl</h1>
+    <p class="text-2xl text-[#4a2e1d]">Пізнай свою дівчину</p>
+    <button id="startBtn" class="retro-btn btn-green px-8 py-3.5 text-xs">СТАРТ</button>
+  </section>
+
+  <section id="page-lobby" class="w-full flex flex-col items-center gap-4" hidden>
+    <div class="row">
+      <div class="panel">
+        <p>🏢 Це будівля. Ти починаєш на 1-му поверсі.</p>
+        <p>🚪 Обери кімнату, яка тебе зацікавить. Що всередині, побачиш, коли зайдеш.</p>
+        <p>📚 Перед кімнатою буде коротка теорія. Її можна закрити.</p>
+        <p>🔑 Щоб піднятися на наступний поверх, пройди всі кімнати цього поверху та склади екзамен.</p>
+      </div>
+      <div class="stage"><canvas id="cvL" width="640" height="400"></canvas></div>
+    </div>
+    <button id="enterBtn" class="retro-btn btn-green px-8 py-3 text-xs">УВІЙТИ</button>
+  </section>
+
+  <section id="page-map" class="w-full flex flex-col items-center gap-3" hidden>
+    <div class="w-full max-w-[780px] retro-panel px-3 py-2 flex justify-between items-center">
+      <b class="pixel-font text-[10px] text-[#4a2e1d]">Поверх 1</b>
+      <span id="mapStatus" class="text-xl text-[#4a2e1d]"></span>
+    </div>
+    <div class="stage">
+      <canvas id="cvM" width="640" height="400"></canvas>
+      <div id="mapPop" class="popbox" hidden></div>
+    </div>
+    <div class="flex items-center justify-center gap-4 w-full">
+    <div class="grid grid-cols-3 grid-rows-3 gap-1.5 w-[156px]">
+      <div></div><button class="dpad-btn" data-dir="up" aria-label="Вгору">▲</button><div></div>
+      <button class="dpad-btn" data-dir="left" aria-label="Вліво">◀</button><div></div><button class="dpad-btn" data-dir="right" aria-label="Вправо">▶</button>
+      <div></div><button class="dpad-btn" data-dir="down" aria-label="Вниз">▼</button><div></div>
+    </div>
+    </div>
+    <p class="text-lg text-[#5c3926]">Ходи стрілками або кнопками. Підійди до дверей, щоб зайти.</p>
+  </section>
+
+  <section id="page-room" class="w-full flex flex-col items-center gap-3" hidden>
+  <!-- Верхня панель інтерфейсу (HUD) -->
+    <header class="w-full max-w-[780px] retro-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <!-- Життя -->
+        <div class="flex items-center gap-1" aria-label="Життя">
+          <span class="pixel-font text-[10px] sm:text-xs text-[#6d422a] mr-1">Життя:</span>
+          <span id="hud-hearts" class="text-xl sm:text-2xl tracking-wide leading-none">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-lg sm:text-xl font-bold text-[#4a2e1d]">
+        <div class="bg-[#f3e4cc] border-2 border-[#7a4c30] rounded-md px-2 py-0.5 flex items-center gap-1">
+          <span id="hud-icon">💐</span>
+          <span id="hud-correct">0/3</span>
+        </div>
+        <div class="bg-[#f3e4cc] border-2 border-[#7a4c30] rounded-md px-2 py-0.5 flex items-center gap-1">
+          <span>🔍</span>
+          <span id="hud-checked">0/8</span>
+        </div>
+        <button id="btn-to-map" class="retro-btn btn-cream !py-1.5 !px-2.5 !text-[9px] sm:!text-[10px]">← На мапу</button>
+        <button id="btn-restart-top" class="retro-btn btn-cream !py-1.5 !px-2.5 !text-[9px] sm:!text-[10px]">
+          ↺ Перезапустити
+        </button>
+      </div>
+    </header>
+
+    
+
+    <!-- Ігрове поле Canvas + оверлеї -->
+    <main class="canvas-frame">
+      <canvas id="gameCanvas" width="640" height="400"></canvas>
+
+      <!-- Невелика підказка керування на полі -->
+      <div id="controls-hint" class="hidden sm:flex pointer-events-none absolute top-2 right-2 bg-[#fff8eb]/90 border-2 border-[#4a2e1d] rounded px-2 py-1 text-xs font-bold text-[#4a2e1d] shadow">
+        WASD / Стрілки — рух • E / Пробіл — оглянути
+      </div>
+
+      <!-- Короткий toast-повідомлення -->
+      <div id="toast" class="pointer-events-none hidden absolute top-3 left-1/2 -translate-x-1/2 bg-[#4a2e1d] text-[#fff8eb] px-3 py-1.5 rounded-lg border-2 border-[#f2c278] text-lg shadow-lg whitespace-nowrap z-20">
+      </div>
+
+      <!-- ДІАЛОГОВЕ ВІКНО ВЗАЄМОДІЇ (внизу екрана) -->
+      <section id="dialog-overlay" class="hidden absolute inset-x-2 bottom-2 z-30 retro-panel p-3 sm:p-4">
+        <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+          <!-- Прев'ю букета (реальна наліпка PNG або запасний піксель-арт) -->
+          <div id="photo-box" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-lg bg-[#f4e5cd] flex items-center justify-center p-1.5 shadow-inner overflow-visible" style="border: 3px solid #4a2e1d;">
+            <img id="dialog-sticker" src="" alt="Букет" class="hidden sticker-img" />
+            <canvas id="previewCanvas" width="48" height="48" class="w-16 h-16 sm:w-20 sm:h-20"></canvas>
+          </div>
+
+          <!-- Текст діалогу -->
+          <div class="flex-1 min-w-0">
+            <h2 id="dialog-title" class="pixel-font text-[11px] sm:text-xs text-[#4a2e1d] mb-1"></h2>
+            <p id="dialog-text" class="text-lg sm:text-xl leading-snug text-[#3a2318]"></p>
+          </div>
+        </div>
+
+        <!-- Кнопки вибору -->
+        <div id="dialog-actions" class="mt-3 flex flex-wrap justify-end gap-2">
+          <button id="btn-take" class="retro-btn btn-green">Взяти</button>
+          <button id="btn-skip" class="retro-btn btn-pink">Пройти повз 🚶</button>
+        </div>
+
+        <!-- Кнопка закриття після відповіді -->
+        <div id="dialog-continue" class="hidden mt-3 flex justify-end">
+          <button id="btn-close-dialog" class="retro-btn btn-wood">Далі ▸</button>
+        </div>
+      </section>
+
+      <!-- ТЕОРІЯ: по одному пункту, з хрестиком -->
+      <section id="theory-screen" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#2f1d13]/85">
+        <div class="retro-panel max-w-md w-full p-5 relative flex flex-col gap-3 text-[#4a2e1d]">
+          <button id="theory-x" aria-label="Закрити" class="absolute top-2 right-3 text-xl font-bold text-[#7a4c30]">✕</button>
+          <h2 id="theory-title" class="pixel-font text-[10px] sm:text-xs pr-6"></h2>
+          <p id="theory-text" class="text-base sm:text-lg leading-snug"></p>
+          <div class="flex justify-between gap-2 pt-1">
+            <button id="theory-prev" class="retro-btn btn-cream !text-[9px]">Назад</button>
+            <button id="theory-next" class="retro-btn btn-green !text-[9px]">Далі</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЕКРАН ПЕРЕМОГИ: ШПАРГАЛКА ПЕРЕМОЖЦЯ -->
+      <section id="win-screen" class="hidden absolute inset-0 z-40 flex items-center justify-center p-2 sm:p-4 bg-[#2f1d13]/80 backdrop-blur-[2px]">
+        <div class="retro-panel max-w-xl w-full max-h-full overflow-y-auto p-4 sm:p-5 text-left flex flex-col gap-3">
+          <div class="text-center">
+            <h2 class="pixel-font text-xs sm:text-sm text-[#467343] mb-1">
+              🏆 Шпаргалка переможця!
+            </h2>
+            <p id="win-summary" class="text-lg sm:text-xl text-[#3a2318] leading-snug">
+              Усі 3 правильні варіанти зібрано! Зберігай корисну пам’ятку:
+            </p>
+          </div>
+
+          <div class="bg-[#f3e4cc] border-2 border-[#c69d75] rounded-lg p-3 text-base sm:text-lg leading-snug">
+            <h3 class="font-bold text-[#4a2e1d] mb-1">Де замовити в Харкові:</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>
+                <a class="cheatsheet-link" href="https://www.instagram.com/kvitkarnya_kharkiv/" target="_blank" rel="noopener noreferrer">kvitkarnya_kharkiv</a>
+              </li>
+              <li>
+                <a class="cheatsheet-link" href="https://www.instagram.com/stargardenkharkiv/" target="_blank" rel="noopener noreferrer">stargardenkharkiv</a> — тут ще й кімнатні рослини!
+              </li>
+              <li>
+                <a class="cheatsheet-link" href="https://www.instagram.com/flower_shop_kh/" target="_blank" rel="noopener noreferrer">flower_shop_kh</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-base sm:text-lg leading-snug">
+            <div class="bg-[#e8f4e6] border-2 border-[#6da36a] rounded-lg p-2.5">
+              <h3 class="font-bold text-[#2f5b2d] mb-1">Коли варто дарувати ✅:</h3>
+              <ul class="list-disc pl-4 space-y-0.5">
+                <li>День народження, 14 лютого, 8 березня</li>
+                <li>Коли приїхала й давно не бачились</li>
+                <li>Коли чимось засмучена</li>
+                <li>Просто так</li>
+              </ul>
+            </div>
+            <div class="bg-[#fce8ec] border-2 border-[#d9647f] rounded-lg p-2.5">
+              <h3 class="font-bold text-[#7a293c] mb-1">Коли НЕ варто дарувати ❌:</h3>
+              <ul class="list-disc pl-4 space-y-0.5">
+                <li>Новий рік, Різдво</li>
+                <li>Коли навпаки кудись їду</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-[#fff0e6] border-2 border-[#d98a5f] rounded-lg p-2.5 text-base sm:text-lg leading-snug">
+            <b>🚫 Нагадування про табу:</b> лілії, орхідеї, кульбабки, різкі аромати, альстромерія, дрібна ромашка, кошики.
+          </div>
+
+          <div class="flex justify-center pt-1">
+            <button id="btn-win-restart" class="retro-btn btn-green px-6 py-2.5 text-xs">
+              ВИЙТИ З КІМНАТИ
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ЕКРАН ПРОГРАШУ -->
+      <section id="lose-screen" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-[#2f1d13]/75 backdrop-blur-[2px]">
+        <div class="retro-panel max-w-md w-full p-5 text-center flex flex-col items-center gap-3">
+          <div class="text-4xl float-slow">🤧💔🥀</div>
+          <h2 class="pixel-font text-sm sm:text-base text-[#b84b66]">
+            Пора повторити теорію!
+          </h2>
+          <p class="text-lg sm:text-xl text-[#3a2318] leading-snug">
+            Сердечка закінчилися... Пам’ятай: тюльпани, півонії, бузок і стильні авторські мікси — так! Лілії, орхідеї, кульбабки, різкі аромати, моно-троянди та кошики — ні!
+          </p>
+          <button id="btn-lose-restart" class="retro-btn btn-pink px-6 py-3 text-xs">
+            Спробувати ще раз
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- ЕКРАННЕ КЕРУВАННЯ ДЛЯ ТЕЛЕФОНУ (D-pad + кнопка дії) -->
+    <section class="w-full max-w-[780px] flex items-center justify-between gap-4 px-2 py-1">
+      <!-- D-pad -->
+      <div class="grid grid-cols-3 grid-rows-3 gap-1.5 w-[156px]">
+        <div></div>
+        <button class="dpad-btn" data-dir="up" aria-label="Вгору">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="left" aria-label="Вліво">◀</button>
+        <div class="w-12 h-12 rounded-lg bg-[#e6d5bc]/70 border-2 border-[#b5916b] flex items-center justify-center text-sm text-[#7a4c30]">✦</div>
+        <button class="dpad-btn" data-dir="right" aria-label="Вправо">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dir="down" aria-label="Вниз">▼</button>
+        <div></div>
+      </div>
+
+      <!-- Коротка легенда -->
+      <div class="hidden sm:flex flex-col items-center text-center text-[#5c3926] text-lg leading-tight bg-[#fff8eb]/80 border-2 border-[#c69d75] rounded-lg px-4 py-2">
+        <span id="mission-text">Мета: вибрати <b>3</b> правильні букети</span>
+        <span class="text-base opacity-80">Натисни на предмет, щоб його оглянути</span>
+      </div>
+
+      <!-- Кнопка дії -->
+    </section>
+
+
+  </section>
+  <div id="start-screen" hidden></div>
+  </div>
+
+
+  <script>
+    const DATA = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('eyJPS19QT09MIjpbeyJpZCI6ImRhcmtfbWl4IiwiaW1nIjoiaW1nL2YxLnBuZyIsInR5cGUiOiJtaXgiLCJzaG91bGRUYWtlIjp0cnVlLCJvblRha2UiOiLQotC+0L8hINCS0LjRgtGA0LjQvNCw0L3QsCDQs9Cw0LzQsCDRgtCwINGG0ZbQutCw0LLRliDRhNCw0LrRgtGD0YDQuCwg0YHQsNC80LUg0YLQtSwg0YnQviDRl9C5INC/0L7QtNC+0LHQsNGU0YLRjNGB0Y8uIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCm0LXQuSDQsNCy0YLQvtGA0YHRjNC60LjQuSDQvNGW0LrRgSDRj9C60YDQsNC3INGW0LTQtdCw0LvRjNC90LjQuSwg0L/QvtCy0LXRgNC90LjRgdGMINGWINCy0ZbQt9GM0LzQuCDQudC+0LPQvi4ifSx7ImlkIjoiYnVyZ3VuZHlfbWl4IiwiaW1nIjoiaW1nL2YyLnBuZyIsInR5cGUiOiJtaXgiLCJzaG91bGRUYWtlIjp0cnVlLCJvblRha2UiOiLQkiDRgtC+0YfQutGDISDQlNGD0LbQtSDQv9C+0LTQvtCx0LDRlNGC0YzRgdGPINGC0LDQutC1INCz0LvQuNCx0L7QutC1INC5INC90LXQt9Cy0LjRh9C90LUg0L/QvtGU0LTQvdCw0L3QvdGPINC60L7Qu9GM0L7RgNGW0LIuIiwib25Ta2lwIjoi0JTQsNGA0LzQsCDQv9GA0L7QudGI0L7QsiDQv9C+0LLQty4g0KbQtdC5INCx0L7RgNC00L7QstC+LdC30LXQu9C10L3QuNC5INCx0YPQutC10YIg0ZfQuSDRgtC+0YfQvdC+INC30LDQudC00LUhIn0seyJpZCI6IndoaXRlX2JvdXF1ZXQiLCJpbWciOiJpbWcvZjcucG5nIiwidHlwZSI6InBlb25pZXMiLCJzaG91bGRUYWtlIjp0cnVlLCJvblRha2UiOiLQodGD0L/QtdGAISDQndGW0LbQvdC40Lkg0LrQvtC80LHRltC90L7QstCw0L3QuNC5INCx0YPQutC10YIg0YMg0LLQuNGC0YDQuNC80LDQvdGW0Lkg0L/QsNGB0YLQtdC70YzQvdGW0Lkg0LPQsNC80ZYsINCx0LXQt9C/0YDQvtCz0YDQsNGI0L3QuNC5INCy0LDRgNGW0LDQvdGCLiIsIm9uU2tpcCI6ItCd0LUg0L/RgNC+0YXQvtC00Ywg0L/QvtCy0Lc6INGC0LDQutGWINC90ZbQttC90ZYg0LfRltCx0YDQsNC90ZYg0LfRliDRgdC80LDQutC+0Lwg0LHRg9C60LXRgtC4INCy0L7QvdCwINGG0ZbQvdGD0ZQhIn0seyJpZCI6ImV4b3RpY19iYXNrZXQiLCJpbWciOiJpbWcvZjYucG5nIiwidHlwZSI6Im1peCIsInNob3VsZFRha2UiOnRydWUsIm9uVGFrZSI6ItCR0ZbQvdCz0L4hINCa0L7QvNC/0L7Qt9C40YbRltGPINC00YPQttC1INCz0LDRgNC90LAuINCi0ZbQu9GM0LrQuCDQvdCw0YHRgtGD0L/QvdC+0LPQviDRgNCw0LfRgyDQv9GA0L7RgdC4INC30ZbQsdGA0LDRgtC4INGC0LDQutGDINCx0YPQutC10YLQvtC8LCDQsCDQvdC1INCyINC60L7RiNC40LrRgy4iLCJvblNraXAiOiLQk9Cw0YDQvdC40Lkg0L/RgNC40LrQu9Cw0LQg0L/QvtGU0LTQvdCw0L3QvdGPINC60LLRltGC0ZbQsiDRliDQutC+0LvRjNC+0YDRltCyLCDQv9GA0L7RgdGC0L4g0LrRgNCw0YnQtSDQsdGD0LrQtdGC0L7QvCwg0LAg0L3QtSDQutC+0YjQuNC60L7QvC4ifSx7ImlkIjoicHJvdGVhX2JvdXF1ZXQiLCJpbWciOiJpbWcvZjkucG5nIiwidHlwZSI6Im1peCIsInNob3VsZFRha2UiOnRydWUsIm9uVGFrZSI6ItCh0YPQv9C10YAhINCd0LXQt9Cy0LjRh9Cw0LnQvdCwINC60L7QvNC/0L7Qt9C40YbRltGPINC3INC10LrQt9C+0YLQuNGH0L3QuNC80Lgg0LrQstGW0YLQsNC80LgsINGB0LDQvNC1INGX0Zcg0YHRgtC40LvRjC4iLCJvblNraXAiOiLQodGC0YDQuNCy0LDQuSEg0KbQtdC5INC10LrQt9C+0YLQuNGH0L3QuNC5INCx0YPQutC10YIg0Y/QutGA0LDQtyDQtNC70Y8g0L3QtdGXLCDQv9C+0LLQtdGA0L3QuNGB0Ywg0ZYg0LLRltC30YzQvNC4LiJ9LHsiaWQiOiJnZXJiZXJhX2JvdXF1ZXQiLCJpbWciOiJpbWcvZjEyLnBuZyIsInR5cGUiOiJtaXgiLCJzaG91bGRUYWtlIjp0cnVlLCJvblRha2UiOiLQotCw0LohINCd0ZbQttC90LAg0LrQvtC80L/QvtC30LjRhtGW0Y8g0Lcg0YLRgNC+0Y/QvdC00LDQvNC4INGC0LAg0LPQtdGA0LHQtdGA0LDQvNC4LCDRl9GXINGB0YLQuNC70YwuIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCm0LXQuSDQsdGD0LrQtdGCINGX0Lkg0L/RltC00ZbQudC00LUsINC/0L7QstC10YDQvdC40YHRjCDRliDQstGW0LfRjNC80LguIn0seyJpZCI6InBlb255X2JvdXF1ZXQiLCJpbWciOiJpbWcvZjExLnBuZyIsInR5cGUiOiJwZW9uaWVzIiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KHRg9C/0LXRgCEg0JzQvtC90L7QsdGD0LrQtdGCINGW0Lcg0L/RltCy0L7QvdGW0LksINGX0YUg0LLQvtC90LAg0LvRjtCx0LjRgtGMLiIsIm9uU2tpcCI6ItCh0YLRgNC40LLQsNC5ISDQnNC+0L3QvtCx0YPQutC10YIg0ZbQtyDQv9GW0LLQvtC90ZbQuSDRl9C5INC/0ZbQtNGF0L7QtNC40YLRjCwg0L/QvtCy0LXRgNC90LjRgdGMINGWINCy0ZbQt9GM0LzQuCDQudC+0LPQvi4ifV0sIk5PX1BPT0wiOlt7ImlkIjoicm9zZXNfa3JhZnQiLCJpbWciOiJpbWcvZjMucG5nIiwidHlwZSI6InJvc2VzNTEiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoi0J7QuSEgLTEg4p2k77iPINCl0L7RhyDRgtGA0L7Rj9C90LTQuCDQuSDRgNGW0LfQvdC+0LrQvtC70YzQvtGA0L7QstGWLCDRhtC1INCy0YHQtSDQvtC00L3QviDQvNC+0L3QvtCx0YPQutC10YIhIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQmtGA0LDRidC1INC30ZbQsdGA0LDQvdC40Lkg0LfRliDRgdC80LDQutC+0Lwg0LrQvtC80LHRltC90L7QstCw0L3QuNC5INCx0YPQutC10YIuIn0seyJpZCI6InBpbmtfYmFza2V0IiwiaW1nIjoiaW1nL2Y0LnBuZyIsInR5cGUiOiJiYXNrZXQiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoi0JzQuNC80L4hIC0xIOKdpO+4jyDQlNC10YjQtdCy0LUg0L/QvtGU0LTQvdCw0L3QvdGPINGC0YDQvtGP0L3QtCDRltC3INGG0LjQvNC4INGF0YDQuNC30LDQvdGC0LXQvNCw0LzQuCDRgtCwINC60L7RiNC40LouIiwib25Ta2lwIjoi0KTRg9GFLCDQvtC80LjQvdGD0LIg0YbQtdC5INC60L7RiNC40Log0ZbQtyDQvNC10YLQtdC70LjQutCw0LzQuCEg0JfQsCDRhtC1INC+0LrRgNC10LzQuNC5INC/0LvRjtGB0LjQui4ifSx7ImlkIjoid2hpdGVfYmFza2V0IiwiaW1nIjoiaW1nL2Y1LnBuZyIsInR5cGUiOiJiYXNrZXQiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoi0J3Rli3QvdGWISAtMSDinaTvuI8g0JrQvtGI0LjQuiwg0L3QsNCx0YDQuNC00LvQuNC5INGB0L7RgNGCINCx0ZbQu9C+0Zcg0YXRgNC40LfQsNC90YLQtdC80Lgg0ZYg0LrQvtC90YLRgNCw0YHRgtC90ZYg0YLRgNC+0Y/QvdC00LguIiwib25Ta2lwIjoi0KLQvtGH0L3QviDQsiDRhtGW0LvRjCEg0KbQtdC5INC60L7QvdGC0YDQsNGB0YLQvdC40Lkg0LrQvtGI0LjQuiDQutGA0LDRidC1INC30LDQu9C40YjQuNGC0Lgg0L3QsCDQstGW0YLRgNC40L3Rli4ifSx7ImlkIjoib3JjaGlkX2Jhc2tldCIsImltZyI6ImltZy9mOC5wbmciLCJ0eXBlIjoib3JjaGlkIiwic2hvdWxkVGFrZSI6ZmFsc2UsIm9uVGFrZSI6ItCQ0L/Rh9GF0LghIC0xIOKdpO+4jyDQmtC+0LzQsdC+LdC/0L7QvNC40LvQutCwOiDRliDQutC+0YjQuNC6LCDRliDQvtGA0YXRltC00LXRlywg0YbQtSDQsNC70LXRgNCz0ZbRjyEiLCJvblNraXAiOiLQnNC+0LvQvtC00LXRhtGMISDQotC4INCy0YDRj9GC0YPQstCw0LIg0YHQuNGC0YPQsNGG0ZbRjiDQstGW0LQg0L7RgNGF0ZbQtNC10Lkg0YLQsCDQutC+0YjQuNC60LAuIn0seyJpZCI6IndoaXRlX2xpbGllcyIsImltZyI6ImltZy9mMTMucG5nIiwidHlwZSI6ImxpbGllcyIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiLQkNC/0YfRhdC4ISAtMSDinaTvuI8g0JvRltC70ZbRlywg0YbQtSDQsNC70LXRgNCz0ZbRjywg0ZYg0LIg0LHRg9C60LXRgtGWINGJ0LUg0Lkg0YHQuNC70YzQvdC40Lkg0LfQsNC/0LDRhS4iLCJvblNraXAiOiLQoNC+0LfRg9C80L3QviEg0JvRltC70ZbRlyDQtNC70Y8g0L3QtdGXINC90LXQsdC10LfQv9C10YfQvdGWLCDQvdCw0LLRltGC0Ywg0YMg0LrRgNCw0YHQuNCy0L7QvNGDINCx0YPQutC10YLRli4ifSx7ImlkIjoicmVkX3Jvc2VzX3N0YXRpY2UiLCJpbWciOiJpbWcvZjE0LnBuZyIsInR5cGUiOiJyb3NlczUxIiwic2hvdWxkVGFrZSI6ZmFsc2UsIm9uVGFrZSI6ItCe0LkhIC0xIOKdpO+4jyDQmtC70LDRgdC40YfQvdC40Lkg0LHRg9C60LXRgiDRltC3INGH0LXRgNCy0L7QvdC40YUg0YLRgNC+0Y/QvdC0LCDQsdC10Lcg0L3QtdC30LLQuNGH0L3QvtCz0L4g0L/QvtGU0LTQvdCw0L3QvdGPLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0JTQu9GPINC90LXRlyDRgtCw0LrQuNC5INCx0LDQvdCw0LvRjNC90LjQuSDQsdGD0LrQtdGCINC90LUg0L/RltC00YXQvtC00LjRgtGMLiJ9LHsiaWQiOiJwaW5rX2Nhcm5hdGlvbnNfbW9ubyIsImltZyI6ImltZy9mMTUucG5nIiwidHlwZSI6InBlb25pZXMiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoi0JzQuNC80L4hIC0xIOKdpO+4jyDQnNC+0L3QvtCx0YPQutC10YIg0ZbQtyDQs9Cy0L7Qt9C00LjQuiwg0LAg0LzQvtC90L7QsdGD0LrQtdGC0Lgg0LTQvtC30LLQvtC70LXQvdGWINC70LjRiNC1INC3INGC0Y7Qu9GM0L/QsNC90ZbQsiwg0L/RltCy0L7QvdGW0Lkg0ZYg0LHRg9C30LrRgy4iLCJvblNraXAiOiLQnNC+0LvQvtC00LXRhtGMISDQnNC+0L3QvtCx0YPQutC10YIg0ZbQtyDQs9Cy0L7Qt9C00LjQuiDRl9C5INC90LUg0L/RltC00YXQvtC00LjRgtGMLiJ9LHsiaWQiOiJhbHN0cm9fbW9ubyIsImltZyI6ImltZy9mMTAucG5nIiwidHlwZSI6Im1peCIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiLQnNC40LzQviEgLTEg4p2k77iPINCc0L7QvdC+0LHRg9C60LXRgiDQtyDQsNC70YzRgdGC0YDQvtC80LXRgNGW0ZcsINCwINCw0LvRjNGB0YLRgNC+0LzQtdGA0ZbRjiDQstC+0L3QsCDQvdC1INC70Y7QsdC40YLRjC4iLCJvblNraXAiOiLQn9GA0LDQstC40LvRjNC90L4hINCQ0LvRjNGB0YLRgNC+0LzQtdGA0ZbRjyDQsiDQvNC+0L3QvtCx0YPQutC10YLRliDRl9C5INC90LUg0L/RltC00YXQvtC00LjRgtGMLiJ9XSwiT0tfRk9PRCI6W3siaWQiOiJwb21lZ3JhbmF0ZSIsImxhYmVsIjoi0JPRgNCw0L3QsNGCIiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KLQsNC6ISDQk9GA0LDQvdCw0YIg0ZfRlyDRg9C70Y7QsdC70LXQvdC40LkuIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCT0YDQsNC90LDRgiDRl9C5INC/0L7QtNC+0LHQsNGU0YLRjNGB0Y8sINC/0L7QstC10YDQvdC40YHRjCDRliDQstGW0LfRjNC80LguIn0seyJpZCI6InBvbWVsbyIsImxhYmVsIjoi0J/QvtC80LXQu9C+Iiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KLQsNC6ISDQn9C+0LzQtdC70L4g0LLQvtC90LAg0LvRjtCx0LjRgtGMLiIsIm9uU2tpcCI6ItCh0YLRgNC40LLQsNC5ISDQn9C+0LzQtdC70L4g0ZfQuSDQv9C+0LTQvtCx0LDRlNGC0YzRgdGPLCDQv9C+0LLQtdGA0L3QuNGB0Ywg0ZYg0LLRltC30YzQvNC4LiJ9LHsiaWQiOiJwZWFyIiwibGFiZWwiOiLQk9GA0YPRiNCwIiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KLQsNC6ISDQk9GA0YPRiNGWINCy0L7QvdCwINC70Y7QsdC40YLRjC4iLCJvblNraXAiOiLQodGC0YDQuNCy0LDQuSEg0JPRgNGD0YjRliDRl9C5INC/0L7QtNC+0LHQsNGO0YLRjNGB0Y8sINC/0L7QstC10YDQvdC40YHRjCDRliDQstGW0LfRjNC80LguIn0seyJpZCI6Im1hbmRhcmluIiwibGFiZWwiOiLQnNCw0L3QtNCw0YDQuNC90LgiLCJzaG91bGRUYWtlIjp0cnVlLCJvblRha2UiOiLQotCw0LohINCc0LDQvdC00LDRgNC40L3QuCDQstC+0L3QsCDQu9GO0LHQuNGC0YwuIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCc0LDQvdC00LDRgNC40L3QuCDRl9C5INC/0L7QtNC+0LHQsNGO0YLRjNGB0Y8sINC/0L7QstC10YDQvdC40YHRjCDRliDQstGW0LfRjNC80LguIn0seyJpZCI6InBvdGF0b19mcmllZCIsImxhYmVsIjoi0JrQsNGA0YLQvtC/0LvRjyDRgdC80LDQttC10L3QsCIsInNob3VsZFRha2UiOnRydWUsIm9uVGFrZSI6ItCi0LDQuiEg0KHQvNCw0LbQtdC90YMg0LrQsNGA0YLQvtC/0LvRjiDQstC+0L3QsCDQu9GO0LHQuNGC0YwuIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCh0LzQsNC20LXQvdCwINC60LDRgNGC0L7Qv9C70Y8g0ZfQuSDQv9C+0LTQvtCx0LDRlNGC0YzRgdGPLiJ9LHsiaWQiOiJwb3RhdG9fYm9pbGVkIiwibGFiZWwiOiLQmtCw0YDRgtC+0L/Qu9GPINCy0LDRgNC10L3QsCIsInNob3VsZFRha2UiOnRydWUsIm9uVGFrZSI6ItCi0LDQuiEg0JLQsNGA0LXQvdGDINC60LDRgNGC0L7Qv9C70Y4g0LLQvtC90LAg0LvRjtCx0LjRgtGMLiIsIm9uU2tpcCI6ItCh0YLRgNC40LLQsNC5ISDQktCw0YDQtdC90LAg0LrQsNGA0YLQvtC/0LvRjyDRl9C5INC/0L7QtNC+0LHQsNGU0YLRjNGB0Y8uIn0seyJpZCI6InBvdGF0b19zdGV3ZWQiLCJsYWJlbCI6ItCa0LDRgNGC0L7Qv9C70Y8g0YLRg9GI0LXQvdCwIiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KLQsNC6ISDQotGD0YjQtdC90YMg0LrQsNGA0YLQvtC/0LvRjiDQstC+0L3QsCDQu9GO0LHQuNGC0YwuIiwib25Ta2lwIjoi0KHRgtGA0LjQstCw0LkhINCi0YPRiNC10L3QsCDQutCw0YDRgtC+0L/Qu9GPINGX0Lkg0L/QvtC00L7QsdCw0ZTRgtGM0YHRjy4ifSx7ImlkIjoiZ2FybGljX2ZyZXNoIiwibGFiZWwiOiLQodCy0ZbQttC40Lkg0YfQsNGB0L3QuNC6Iiwic2hvdWxkVGFrZSI6dHJ1ZSwib25UYWtlIjoi0KLQsNC6ISDQodCy0ZbQttC40Lkg0YfQsNGB0L3QuNC6INGWINC/0L7QtNGA0ZbQsdC90LXQvdC40Lkg0Lcg0L/RgNC40L/RgNCw0LLQuCDRl9C5INC80L7QttC90LAuIiwib25Ta2lwIjoi0KHQstGW0LbQuNC5INGH0LDRgdC90LjQuiDRl9C5INC80L7QttC90LAsINC/0L7QstC10YDQvdC40YHRjCDRliDQstGW0LfRjNC80LguIn0seyJpZCI6ImNhbWVtYmVydCIsImxhYmVsIjoi0JrQsNC80LDQvNCx0LXRgCIsInNob3VsZFRha2UiOnRydWUsIm9uVGFrZSI6ItCi0LDQuiEg0JrQsNC80LDQvNCx0LXRgCDRliDQsdGA0ZYg0ZfQuSDQvNC+0LbQvdCwLiIsIm9uU2tpcCI6ItCa0LDQvNCw0LzQsdC10YAg0ZfQuSDQvNC+0LbQvdCwLCDQv9C+0LLQtdGA0L3QuNGB0Ywg0ZYg0LLRltC30YzQvNC4LiJ9XSwiTk9fRk9PRCI6W3siaWQiOiJob3RfcGVwcGVyIiwibGFiZWwiOiLQk9C+0YHRgtGA0LjQuSDQv9C10YDQtdGG0YwiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoiLTEg4p2k77iPINCT0L7RgdGC0YDQuNC5INC/0LXRgNC10YbRjCDQstC+0L3QsCDQvdC1INGX0YHRgtGMLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0JPQvtGB0YLRgNC40Lkg0L/QtdGA0LXRhtGMINGX0Lkg0L3QtSDQvNC+0LbQvdCwLiJ9LHsiaWQiOiJtdXN0YXJkIiwibGFiZWwiOiLQk9GW0YDRh9C40YbRjyIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiItMSDinaTvuI8g0JPRltGA0YfQuNGG0Y4g0LLQvtC90LAg0L3QtSDRl9GB0YLRjC4iLCJvblNraXAiOiLQn9GA0LDQstC40LvRjNC90L4hINCT0ZbRgNGH0LjRhtGPINGX0Lkg0L3QtSDQvNC+0LbQvdCwLiJ9LHsiaWQiOiJnYXJsaWNfY29va2VkIiwibGFiZWwiOiLQktCw0YDQtdC90LjQuSDRh9Cw0YHQvdC40LoiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoiLTEg4p2k77iPINCS0LDRgNC10L3QuNC5LCDRgdC80LDQttC10L3QuNC5INGH0Lgg0YLRg9GI0LXQvdC40Lkg0YfQsNGB0L3QuNC6INCy0L7QvdCwINC90LUg0ZfRgdGC0YwuIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQktCw0YDQtdC90LjQuSDRh9Cw0YHQvdC40Log0ZfQuSDQvdC1INC80L7QttC90LAuIn0seyJpZCI6Imh1bW11cyIsImxhYmVsIjoi0KXRg9C80YPRgSIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiItMSDinaTvuI8g0KXRg9C80YPRgSDQstC+0L3QsCDQvdC1INGX0YHRgtGMLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0KXRg9C80YPRgSDRl9C5INC90LUg0LzQvtC20L3QsC4ifSx7ImlkIjoicGVyc2ltbW9uIiwibGFiZWwiOiLQpdGD0YDQvNCwIiwic2hvdWxkVGFrZSI6ZmFsc2UsIm9uVGFrZSI6Ii0xIOKdpO+4jyDQpdGD0YDQvNGDINCy0L7QvdCwINC90LUg0ZfRgdGC0YwuIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQpdGD0YDQvNCwINGX0Lkg0L3QtSDQvNC+0LbQvdCwLiJ9LHsiaWQiOiJibHVlX2NoZWVzZSIsImxhYmVsIjoi0KHQuNGAINC3INC/0LvRltGB0L3Rj9Cy0L7RjiIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiItMSDinaTvuI8g0KHQuNGAINC3INC/0LvRltGB0L3Rj9Cy0L7RjiDQstC+0L3QsCDQvdC1INGX0YHRgtGMLCDQutGA0ZbQvCDQutCw0LzQsNC80LHQtdGA0LAg0ZYg0LHRgNGWLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0KHQuNGAINC3INC/0LvRltGB0L3Rj9Cy0L7RjiDRl9C5INC90LUg0LzQvtC20L3QsC4ifSx7ImlkIjoicmFpc2lucyIsImxhYmVsIjoi0KDQvtC00LfQuNC90LrQuCIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiItMSDinaTvuI8g0KDQvtC00LfQuNC90LrQuCDQstC+0L3QsCDQvdC1INGX0YHRgtGMLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0KDQvtC00LfQuNC90LrQuCDRl9C5INC90LUg0LzQvtC20L3QsC4ifSx7ImlkIjoiYXByaWNvdHMiLCJsYWJlbCI6ItCa0YPRgNCw0LPQsCIsInNob3VsZFRha2UiOmZhbHNlLCJvblRha2UiOiItMSDinaTvuI8g0JrRg9GA0LDQs9GDINCy0L7QvdCwINC90LUg0ZfRgdGC0YwuIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQmtGD0YDQsNCz0LAg0ZfQuSDQvdC1INC80L7QttC90LAuIn0seyJpZCI6ImRhdGVzIiwibGFiZWwiOiLQpNGW0L3RltC60LgiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoiLTEg4p2k77iPINCk0ZbQvdGW0LrQuCDQstC+0L3QsCDQvdC1INGX0YHRgtGMLiIsIm9uU2tpcCI6ItCf0YDQsNCy0LjQu9GM0L3QviEg0KTRltC90ZbQutC4INGX0Lkg0L3QtSDQvNC+0LbQvdCwLiJ9LHsiaWQiOiJtdXNocm9vbXMiLCJsYWJlbCI6ItCT0YDQuNCx0LgiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoiLTEg4p2k77iPINCT0YDQuNCx0Lgg0LLQvtC90LAg0L3QtSDQu9GO0LHQuNGC0YwuIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQk9GA0LjQsdC4INGX0Lkg0L3QtSDQtNC+INGB0LzQsNC60YMuIn0seyJpZCI6InBlYXMiLCJsYWJlbCI6ItCT0L7RgNC+0YUiLCJzaG91bGRUYWtlIjpmYWxzZSwib25UYWtlIjoiLTEg4p2k77iPINCT0L7RgNC+0YUg0LLQvtC90LAg0L3QtSDQu9GO0LHQuNGC0YwuIiwib25Ta2lwIjoi0J/RgNCw0LLQuNC70YzQvdC+ISDQk9C+0YDQvtGFINGX0Lkg0L3QtSDQtNC+INGB0LzQsNC60YMuIn1dLCJUSEVPUllfRkxPV0VSIjpbIuKaoO+4jyDQkNC70LXRgNCz0ZbRjyAo0L3QtdCx0LXQt9C/0LXRh9C90L4sIC0xIOKdpO+4jyk6INC70ZbQu9GW0ZcsINC+0YDRhdGW0LTQtdGXLCDQutGD0LvRjNCx0LDQsdC60LggKNC+0LTRg9Cy0LDQvdGH0LjQutC4KS4iLCLwn6SnINCg0ZbQt9C60LjQuSDQsNGA0L7QvNCw0YI6INCx0YPQtNGMLdGP0LrRliDQutCy0ZbRgtC4INC3INC00YPQttC1INCy0LjRgNCw0LbQtdC90LjQvCDQsNGA0L7QvNCw0YLQvtC8INCy0LjQutC70LjQutCw0Y7RgtGMINGH0YXQsNC90L3RjyEiLCLwn5KQINCd0LUg0LvRjtCx0LvRjjog0LDQu9GM0YHRgtGA0L7QvNC10YDRltGPLCDQtNGA0ZbQsdC90LAg0YDQvtC80LDRiNC60LAsINC80L7QvdC+0LHRg9C60LXRgtC4ICjQvtC60YDRltC8INGC0Y7Qu9GM0L/QsNC90ZbQsiwg0L/RltCy0L7QvdGW0Lkg0YLQsCDQsdGD0LfQutGDKSwg0LrQvtGI0LjQutC4ICjQt9Cw0LLQttC00Lgg0LrRgNCw0YnQtSDQsdGD0LrQtdGCISkuIl0sIlRIRU9SWV9GT09EIjpbeyJ0Ijoi0J3QtSDRl9GB0YLRjCIsImwiOlsi0JPQvtGB0YLRgNC40Lkg0L/QtdGA0LXRhtGMIiwi0JPRltGA0YfQuNGG0Y8iLCLQpdGD0LzRg9GBIiwi0KXRg9GA0LzQsCIsItCg0L7QtNC30LjQvdC60LgsINC60YPRgNCw0LPQsCwg0YTRltC90ZbQutC4Iiwi0JzQsNC50LbQtSDQstGB0ZYg0YHRg9GF0L7RhNGA0YPQutGC0LgiXX0seyJ0Ijoi0KfQsNGB0L3QuNC6INGWINGB0LjRgCIsImwiOlsi0KfQsNGB0L3QuNC6INGC0ZbQu9GM0LrQuCDRgdCy0ZbQttC40Lkg0LDQsdC+INC/0L7QtNGA0ZbQsdC90LXQvdC40Lkg0Lcg0L/RgNC40L/RgNCw0LLQuCIsItCS0LDRgNC10L3QuNC5LCDRgdC80LDQttC10L3QuNC5INGH0Lgg0YLRg9GI0LXQvdC40Lkg0YfQsNGB0L3QuNC6INC90LUg0ZfRgdGC0YwiLCLQodC40YAg0Lcg0L/Qu9GW0YHQvdGP0LLQvtGOINC90LUg0ZfRgdGC0YwsINC60YDRltC8INC60LDQvNCw0LzQsdC10YDQsCDRliDQsdGA0ZYiXX0seyJ0Ijoi0J3QtSDQu9GO0LHQuNGC0YwiLCJsIjpbItCT0YDQuNCx0Lg6INGX0YHRgtC4INC80L7QttC90LAsINCw0LvQtSDQvdC1INC70Y7QsdC40YLRjCIsItCc0LDRgNC40L3QvtCy0LDQvdGWINC/0YDQvtC00YPQutGC0Lg6INGX0YHRgtC4INC80L7QttC90LAsINCw0LvQtSDQvdC1INC70Y7QsdC40YLRjCIsItCT0L7RgNC+0YUiXX0seyJ0Ijoi0JvRjtCx0LjRgtGMIiwibCI6WyLQk9GA0LDQvdCw0YIiLCLQn9Cw0LzQtdC70L4iLCLQk9GA0YPRiNGWIiwi0JzQsNC90LTQsNGA0LjQvdC4Iiwi0JrQsNGA0YLQvtC/0LvRjjog0YHQvNCw0LbQtdC90YMsINCy0LDRgNC10L3Rgywg0YLRg9GI0LXQvdGDIl19XX0='), c => c.charCodeAt(0))));
+    const W=640,H=400;
+    const cvL=document.getElementById('cvL'),cL=cvL.getContext('2d');
+    const cvM=document.getElementById('cvM'),cM=cvM.getContext('2d');
+    const mapPop=document.getElementById('mapPop');
+    const toastEl=document.getElementById('toast');
+    const dialogOverlay=document.getElementById('dialog-overlay');
+    const dialogTitle=document.getElementById('dialog-title');
+    const dialogText=document.getElementById('dialog-text');
+    const dialogActions=document.getElementById('dialog-actions');
+    const dialogContinue=document.getElementById('dialog-continue');
+    const winScreen=document.getElementById('win-screen');
+    const winSummary=document.getElementById('win-summary');
+    const loseScreen=document.getElementById('lose-screen');
+    const startScreen=document.getElementById('start-screen');
+    function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const pCtx = previewCanvas.getContext('2d');
+    const dialogSticker = document.getElementById('dialog-sticker');
+
+    // Розмір внутрішньої сцени (віртуальні пікселі для чіткого ретро-вигляду)
+    const VIEW_W = 640;
+    const VIEW_H = 400;
+    const TILE = 32; // 20 x 12 плиток (640 x 384, +16px низ стіна)
+    const COLS = 20;
+    const ROWS = 12;
+
+    // Посилання на UI елементи
+    const hudHearts = document.getElementById('hud-hearts');
+    const hudCorrect = document.getElementById('hud-correct');
+    const hudChecked = document.getElementById('hud-checked');
+    // 11 експонатів квіткової крамниці (8 наліпок PNG + 3 піксельні стенди)
+const OK_POOL = DATA.OK_POOL;
+    const NO_POOL = DATA.NO_POOL;
+const OK_FOOD = DATA.OK_FOOD;
+    const NO_FOOD = DATA.NO_FOOD;
+    const THEORY_FOOD = DATA.THEORY_FOOD;
+    let POOL_OK = OK_POOL, POOL_NO = NO_POOL;
+    let curRoom = 0;
+    const FOOD_SLOTS = [];
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * 45 + 22.5) * Math.PI / 180;
+      FOOD_SLOTS.push({ x: Math.round(320 + 150 * Math.cos(ang)), y: Math.round(200 + 78 * Math.sin(ang)) });
+    }
+    const SLOTS = [];
+    [3,7,11,15].forEach(c=>[3,7].forEach(r=>SLOTS.push({col:c,row:r})));
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function pickItems(){
+      const ok=shuffle(POOL_OK.slice()).slice(0,3);
+      const no=shuffle(POOL_NO.slice()).slice(0,5);
+      const slots=shuffle((curRoom===1?FOOD_SLOTS:SLOTS).slice());
+      return shuffle(ok.concat(no)).map((d,i)=>({...d,
+        x: slots[i].x !== undefined ? slots[i].x : slots[i].col*TILE+TILE/2,
+        y: slots[i].y !== undefined ? slots[i].y : slots[i].row*TILE+TILE/2,
+        resolved:false, taken:false, status:null}));
+    }
+
+    OK_POOL.concat(NO_POOL, OK_FOOD, NO_FOOD).forEach(d => { if (d.img) { d.photoObj = new Image(); d.photoObj.src = d.img; } });
+    const TOTAL_GOOD = 3;
+    const TOTAL_ITEMS = 8;
+
+    // Стан гри
+    let state = {
+      mode: 'start', // 'start' | 'play' | 'dialog' | 'win' | 'lose'
+      lives: 3,
+      maxLives: 3,
+      items: [],
+      activeItem: null,
+      dialogPhase: 'ask', // 'ask' | 'result'
+      lastTime: 0,
+      animTime: 0,
+      particles: [],
+      shakeTimer: 0,
+      toastTimer: 0
+    };
+
+    // Гравець (піксельний хлопець)
+    const player = {
+      x: 10 * TILE,
+      y: 5.5 * TILE,
+      w: 22,
+      h: 22,
+      speed: 120,
+      dir: 'down', // up, down, left, right
+      moving: false,
+      stepTimer: 0
+    };
+
+    // Введення (клавіатура + D-pad)
+    const keys = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+
+    // Колізії (столики, стіни, прилавок)
+    // Кожен прямокутник: {x, y, w, h}
+    let solidBoxes = [];
+
+    function buildColliders() {
+      solidBoxes = [
+        // Зовнішні стіни
+        { x: 0, y: 0, w: VIEW_W, h: TILE * 2 }, // Верхня стіна з вікнами та прилавком
+        { x: 0, y: 0, w: TILE, h: VIEW_H },     // Ліва стіна
+        { x: VIEW_W - TILE, y: 0, w: TILE, h: VIEW_H }, // Права стіна
+        { x: 0, y: VIEW_H - TILE * 0.6, w: VIEW_W, h: TILE } // Нижня стіна
+      ];
+
+      if (curRoom === 1) {
+        for (let y = 94; y < 306; y += 8) {
+          const t = (y + 4 - 200) / 106;
+          const w = 186 * Math.sqrt(Math.max(0, 1 - t * t));
+          solidBoxes.push({ x: 320 - w, y: y, w: 2 * w, h: 8 });
+        }
+      }
+      // Додаємо компактні столики для кожної квітки
+      state.items.forEach(item => {
+        solidBoxes.push({
+          x: item.x - 16,
+          y: item.y - 10,
+          w: 32,
+          h: 22
+        });
+      });
+    }
+
+    function resetGame() {
+      state.lives = 3;
+      state.mode = 'play';
+      state.activeItem = null;
+      state.particles = [];
+      state.shakeTimer = 0;
+
+      state.items = pickItems();
+
+      player.x = 10 * TILE;
+      player.y = 5.3 * TILE;
+      if (curRoom === 1) { player.x = 320; player.y = 350; }
+      player.dir = 'down';
+      player.moving = false;
+
+      buildColliders();
+      updateHUD();
+
+      startScreen.classList.add('hidden');
+      winScreen.classList.add('hidden');
+      loseScreen.classList.add('hidden');
+      dialogOverlay.classList.add('hidden');
+
+      showToast('Оглянь усі букети! Підійди та натисни E / Оглянути');
+    }
+
+    function updateHUD() {
+      let hearts = '';
+      for (let i = 0; i < state.maxLives; i++) {
+        hearts += i < state.lives ? '❤️' : '🤍';
+      }
+      hudHearts.textContent = hearts;
+
+      const correctCount = state.items.filter(it => it.shouldTake && it.resolved).length;
+      const checkedCount = state.items.filter(it => it.resolved).length;
+      hudCorrect.textContent = `${correctCount}/${TOTAL_GOOD}`;
+      hudChecked.textContent = `${checkedCount}/${TOTAL_ITEMS}`;
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      state.toastTimer = 2.6;
+    }
+
+    function spawnParticles(x, y, type) {
+      const count = 12;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 25 + Math.random() * 55;
+        state.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 20,
+          life: 0.7 + Math.random() * 0.4,
+          maxLife: 1.0,
+          type
+        });
+      }
+    }
+
+    // Пошук найближчої квітки, до якої можна дотягнутися
+    function getNearbyItem() {
+      let best = null;
+      let bestDist = 62;
+      for (const item of state.items) {
+        if (item.resolved) continue;
+        const dx = item.x - player.x;
+        const dy = item.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = item;
+        }
+      }
+      return best;
+    }
+
+    // Перевірка колізій прямокутника гравця
+    function isColliding(nx, ny) {
+      const halfW = player.w / 2;
+      const halfH = player.h / 2;
+      const px1 = nx - halfW;
+      const py1 = ny - halfH + 4;
+      const px2 = nx + halfW;
+      const py2 = ny + halfH + 6;
+
+      for (const b of solidBoxes) {
+        if (px1 < b.x + b.w && px2 > b.x && py1 < b.y + b.h && py2 > b.y) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // Відкрити діалог з квіткою
+    function interact() {
+      if (state.mode === 'dialog') {
+        if (state.dialogPhase === 'result') {
+          closeDialog();
+        }
+        return;
+      }
+      if (state.mode !== 'play') return;
+
+      const item = getNearbyItem();
+      if (!item) {
+        showToast('Підійди ближче до букета 🌸');
+        return;
+      }
+      openItem(item);
+    }
+
+    function openItem(item) {
+      state.activeItem = item;
+      state.mode = 'dialog';
+      state.dialogPhase = 'ask';
+
+      dialogTitle.textContent = item.label || '';
+      dialogText.textContent = '';
+      dialogOverlay.classList.add('big');
+      dialogActions.classList.remove('hidden');
+      dialogContinue.classList.add('hidden');
+      dialogOverlay.classList.remove('hidden');
+
+      if (item.img) {
+        dialogSticker.onerror = () => {
+          dialogSticker.classList.add('hidden');
+          previewCanvas.classList.remove('hidden');
+          drawItemPreview(item);
+        };
+        dialogSticker.onload = () => {
+          dialogSticker.classList.remove('hidden');
+          previewCanvas.classList.add('hidden');
+        };
+        dialogSticker.src = item.img;
+      } else {
+        dialogSticker.classList.add('hidden');
+        previewCanvas.classList.remove('hidden');
+        drawItemPreview(item);
+      }
+    }
+
+    function handleChoice(take) {
+      const item = state.activeItem;
+      if (!item) return;
+      dialogOverlay.classList.remove('big');
+      dialogOverlay.style.maxHeight = '75%';
+      dialogOverlay.style.overflowY = 'auto';
+      dialogText.style.fontSize = '17px';
+
+      dialogActions.classList.add('hidden');
+      dialogContinue.classList.remove('hidden');
+      state.dialogPhase = 'result';
+
+      if (take) {
+        if (item.shouldTake) {
+          // Правильно взяв улюблену квітку
+          item.resolved = true;
+          item.taken = true;
+          item.status = 'loved';
+          dialogText.textContent = item.onTake;
+          spawnParticles(item.x, item.y - 12, 'heart');
+        } else {
+          // Помилка: взяв алергію або несмачний букет
+          state.lives = Math.max(0, state.lives - 1);
+          state.shakeTimer = 0.35;
+          item.resolved = true;
+          item.status = 'skipped';
+          dialogText.textContent = item.onTake;
+          spawnParticles(item.x, item.y - 12, 'sneeze');
+        }
+      } else {
+        if (!item.shouldTake) {
+          // Правильно пройшов повз
+          item.resolved = true;
+          item.status = 'skipped';
+          dialogText.textContent = item.onSkip;
+          spawnParticles(item.x, item.y - 12, 'check');
+        } else {
+          // Пропустив потрібний букет — не забираємо життя, просто нагадуємо, щоб повернувся
+          dialogText.textContent = item.onSkip;
+        }
+      }
+
+      updateHUD();
+    }
+
+    function closeDialog() {
+      dialogOverlay.classList.add('hidden');
+      dialogOverlay.classList.remove('big');
+      state.activeItem = null;
+
+      if (state.lives <= 0) {
+        state.mode = 'lose';
+        loseScreen.classList.remove('hidden');
+        return;
+      }
+
+      const allCorrect = state.items.filter(it => it.shouldTake && it.resolved).length === TOTAL_GOOD;
+      const allChecked = state.items.every(it => it.resolved);
+
+      if (allCorrect || allChecked) {
+        state.mode = 'win';
+        winSummary.textContent =
+          state.lives === 3
+            ? `Бездоганно! 3/3 ❤️ Ти зібрав усі ${TOTAL_GOOD} правильні варіанти й не зробив жодної помилки!`
+            : `Ура! Ти зібрав усі ${TOTAL_GOOD} правильні варіанти (залишилось ${state.lives}/3 ❤️). Зберігай пам’ятку:`;
+        winScreen.classList.remove('hidden');
+        return;
+      }
+
+      state.mode = 'play';
+    }
+
+    // =========================================================================
+    // МАЛЮВАННЯ ПІКСЕЛЬНОЇ ГРАФІКИ
+    // =========================================================================
+
+    function drawFloorAndWalls() {
+      // Дерев'яна підлога з чергуванням теплих дощечок
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const x = c * TILE;
+          const y = r * TILE;
+          const isAlt = (c + r) % 2 === 0;
+          ctx.fillStyle = isAlt ? '#d9b38c' : '#cfa67e';
+          ctx.fillRect(x, y, TILE, TILE);
+
+          // Текстура дощок
+          ctx.fillStyle = '#bd9268';
+          ctx.fillRect(x, y + 15, TILE, 1);
+          ctx.fillRect(x, y + 31, TILE, 1);
+          ctx.fillRect(x + ((r % 2) * 16), y, 1, 16);
+          ctx.fillRect(x + (((r + 1) % 2) * 16), y + 16, 1, 16);
+        }
+      }
+
+      // Нижня декоративна кромка
+      ctx.fillStyle = '#5c3823';
+      ctx.fillRect(0, VIEW_H - 18, VIEW_W, 18);
+      ctx.fillStyle = '#805033';
+      ctx.fillRect(0, VIEW_H - 18, VIEW_W, 4);
+
+      if (curRoom !== 1) {
+      // Затишний пастельний килимок у центрі
+      const rx = 6 * TILE;
+      const ry = 4.5 * TILE;
+      const rw = 8 * TILE;
+      const rh = 2.6 * TILE;
+      ctx.fillStyle = '#b95c72';
+      ctx.fillRect(rx - 4, ry - 4, rw + 8, rh + 8);
+      ctx.fillStyle = '#e7a9b6';
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.fillStyle = '#f8e6ea';
+      ctx.fillRect(rx + 8, ry + 8, rw - 16, rh - 16);
+      // Візерунок на килимку
+      ctx.fillStyle = '#d48295';
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(rx + 26 + i * 38, ry + rh / 2 - 4, 8, 8);
+      }
+
+      }
+
+      // Верхня стіна (кремові шпалери + дерев'яна панель)
+      ctx.fillStyle = '#f4ead5';
+      ctx.fillRect(0, 0, VIEW_W, TILE * 2);
+      // Вертикальні смужки шпалер
+      ctx.fillStyle = '#ebdcc0';
+      for (let x = 0; x < VIEW_W; x += 16) {
+        ctx.fillRect(x, 0, 4, TILE * 1.45);
+      }
+      // Дерев'яна обшивка знизу стіни
+      ctx.fillStyle = '#6f452b';
+      ctx.fillRect(0, TILE * 1.45, VIEW_W, TILE * 0.55);
+      ctx.fillStyle = '#8f5d3e';
+      ctx.fillRect(0, TILE * 1.45, VIEW_W, 4);
+
+      // Вікна на верхній стіні
+      const windows = [110, 320, 530];
+      windows.forEach(wx => {
+        ctx.fillStyle = '#5c3823';
+        ctx.fillRect(wx - 44, 10, 88, 36);
+        ctx.fillStyle = '#c2e8f2';
+        ctx.fillRect(wx - 40, 14, 80, 28);
+        // Сонячні відблиски
+        ctx.fillStyle = '#e7f9fc';
+        ctx.fillRect(wx - 34, 18, 12, 20);
+        ctx.fillRect(wx + 8, 18, 10, 20);
+        // Рама
+        ctx.fillStyle = '#5c3823';
+        ctx.fillRect(wx - 2, 10, 4, 36);
+        ctx.fillRect(wx - 44, 26, 88, 4);
+      });
+
+      // Маленька вивіска-сердечко на стіні
+      ctx.fillStyle = '#7a4c30';
+      ctx.fillRect(212, 18, 32, 20);
+      ctx.fillStyle = '#fff8eb';
+      ctx.fillRect(215, 21, 26, 14);
+      ctx.fillStyle = '#e57a92';
+      ctx.fillRect(225, 25, 6, 6);
+
+      // Бокові стіни
+      ctx.fillStyle = '#4a2e1d';
+      ctx.fillRect(0, 0, TILE, VIEW_H);
+      ctx.fillRect(VIEW_W - TILE, 0, TILE, VIEW_H);
+      ctx.fillStyle = '#6f452b';
+      ctx.fillRect(TILE - 6, 0, 6, VIEW_H);
+      ctx.fillRect(VIEW_W - TILE, 0, 6, VIEW_H);
+
+      // Декоративні вазони в кутках
+      drawPottedPlant(TILE + 14, TILE * 2 + 10);
+      drawPottedPlant(VIEW_W - TILE - 14, TILE * 2 + 10);
+    }
+
+    function drawPottedPlant(x, y) {
+      ctx.fillStyle = 'rgba(74,46,29,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 10, 11, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#a85a3a';
+      ctx.fillRect(x - 7, y, 14, 10);
+      ctx.fillStyle = '#c46f4a';
+      ctx.fillRect(x - 8, y - 3, 16, 4);
+
+      ctx.fillStyle = '#4a8548';
+      ctx.fillRect(x - 8, y - 14, 16, 11);
+      ctx.fillStyle = '#6cb069';
+      ctx.fillRect(x - 5, y - 19, 10, 8);
+    }
+
+    // Малювання піксельного букета/квітки за типом (і на карті, і в прев'ю)
+    function drawFlowerSprite(targetCtx, type, cx, cy, scale = 1) {
+      targetCtx.save();
+      targetCtx.translate(cx, cy);
+      targetCtx.scale(scale, scale);
+
+      const rect = (x, y, w, h, color) => {
+        targetCtx.fillStyle = color;
+        targetCtx.fillRect(x, y, w, h);
+      };
+
+      if (type === 'tulips') {
+        // Крафт-папір і стрічка
+        rect(-7, 0, 14, 12, '#f2e0c4');
+        rect(-5, 3, 10, 3, '#e57a92');
+        // Стебла
+        rect(-4, -8, 2, 10, '#4f8c4a');
+        rect(-1, -10, 2, 12, '#5ca356');
+        rect(2, -8, 2, 10, '#4f8c4a');
+        // Бутони тюльпанів
+        rect(-7, -14, 6, 7, '#f06292');
+        rect(-6, -15, 2, 2, '#f8bbd0');
+        rect(-2, -16, 6, 7, '#ec407a');
+        rect(0, -17, 2, 2, '#f8bbd0');
+        rect(3, -13, 5, 6, '#f48fb1');
+      } else if (type === 'peonies') {
+        rect(-8, 1, 16, 11, '#fff5eb');
+        rect(-4, 4, 8, 2, '#d87e99');
+        // Пишні рожеві півонії
+        rect(-9, -12, 18, 14, '#e580a2');
+        rect(-7, -15, 14, 12, '#f5a9c0');
+        rect(-4, -12, 6, 6, '#ffd6e2');
+        rect(2, -9, 5, 5, '#f294b1');
+      } else if (type === 'lilac') {
+        rect(-6, 2, 12, 10, '#efe1f7');
+        rect(-4, 5, 8, 2, '#8b5ea8');
+        // Гілочки бузку
+        rect(-7, -14, 6, 12, '#9561b8');
+        rect(-2, -16, 7, 13, '#ab78cc');
+        rect(3, -12, 6, 10, '#b98cd6');
+        rect(-5, -12, 3, 3, '#e2c9f2');
+        rect(0, -14, 3, 3, '#f0e1fa');
+      } else if (type === 'mix') {
+        // Стильний мікс-букет
+        rect(-8, 1, 16, 11, '#e8d8be');
+        rect(-6, 4, 12, 2, '#6d8a68');
+        rect(-9, -12, 18, 13, '#52804e');
+        rect(-7, -13, 6, 6, '#f7d586'); // кремово-жовта
+        rect(-1, -15, 6, 6, '#f2a2b5'); // ніжно-рожева
+        rect(4, -12, 5, 5, '#ffffff');  // біла
+        rect(-3, -8, 6, 5, '#d5b2e8');  // лавандова
+      } else if (type === 'lilies') {
+        rect(-7, 1, 14, 11, '#c9d6df');
+        rect(-4, 4, 8, 2, '#5c6b73');
+        // Білі лілії з тичинками
+        rect(-8, -14, 16, 15, '#ffffff');
+        rect(-10, -10, 4, 6, '#f2f7fa');
+        rect(6, -10, 4, 6, '#f2f7fa');
+        rect(-2, -10, 4, 4, '#f0b429'); // жовтий пилок
+        rect(-5, -12, 2, 2, '#e07a5f');
+      } else if (type === 'orchid') {
+        // Горщик
+        rect(-6, 2, 12, 10, '#d9d2e9');
+        rect(-7, 0, 14, 3, '#b4a7d6');
+        // Стебло і листя
+        rect(-8, -2, 6, 3, '#4a7c44');
+        rect(2, -2, 6, 3, '#4a7c44');
+        rect(-1, -14, 2, 14, '#548c4d');
+        // Квіти орхідеї
+        rect(-7, -16, 7, 7, '#ce6ad4');
+        rect(1, -12, 7, 7, '#e08de5');
+        rect(-4, -13, 2, 2, '#ffe066');
+      } else if (type === 'dandelion') {
+        rect(-5, 2, 10, 10, '#d6b485');
+        rect(-3, -8, 2, 10, '#5a944a');
+        rect(1, -9, 2, 11, '#5a944a');
+        // Яскраво-жовті кульбабки
+        rect(-7, -15, 7, 7, '#ffd500');
+        rect(-6, -14, 3, 3, '#fff3b0');
+        rect(0, -16, 7, 7, '#ffea00');
+        rect(2, -14, 3, 3, '#fff3b0');
+      } else if (type === 'roses51') {
+        // Гігантський червоний монобукет
+        rect(-9, 2, 18, 10, '#4a151b');
+        rect(-11, -14, 22, 16, '#b81d2c');
+        rect(-9, -16, 18, 12, '#d62839');
+        for (let i = -7; i <= 5; i += 6) {
+          rect(i, -13, 4, 4, '#ff5c6c');
+          rect(i + 2, -8, 4, 4, '#8c111e');
+        }
+      } else if (type === 'basket') {
+        // Плетена корзинка з блискітками
+        rect(-11, -1, 22, 13, '#b57b42');
+        rect(-9, 2, 18, 2, '#8c5828');
+        rect(-9, 6, 18, 2, '#8c5828');
+        // Ручка
+        rect(-9, -17, 18, 3, '#9e6632');
+        rect(-10, -15, 3, 14, '#9e6632');
+        rect(7, -15, 3, 14, '#9e6632');
+        // «Усього й побільше»
+        rect(-8, -10, 16, 10, '#ff4d94');
+        rect(-6, -12, 5, 5, '#ffe033');
+        rect(1, -11, 5, 5, '#33ccff');
+        rect(-2, -6, 5, 5, '#ffffff');
+      }
+
+      targetCtx.restore();
+    }
+
+    function drawFlowerPreview(type) {
+      pCtx.clearRect(0, 0, previewCanvas.width, previewCanvas.height);
+      pCtx.imageSmoothingEnabled = false;
+      drawFlowerSprite(pCtx, type, 24, 28, 1.5);
+    }
+
+    function drawFoodTable() {
+      ctx.fillStyle = 'rgba(58, 35, 24, 0.25)';
+      ctx.beginPath(); ctx.ellipse(320, 216, 196, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#6f452b';
+      ctx.fillRect(306, 270, 28, 34);
+      ctx.beginPath(); ctx.ellipse(320, 304, 64, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7a4c30';
+      ctx.beginPath(); ctx.ellipse(320, 200, 186, 106, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e6d2b0';
+      ctx.beginPath(); ctx.ellipse(320, 200, 178, 98, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#d9bd94';
+      ctx.beginPath(); ctx.ellipse(320, 200, 110, 58, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function drawFood(c, id, cx, cy, s) {
+      const circ = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(cx + x * s, cy + y * s, r * s, 0, Math.PI * 2); c.fill(); };
+      const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(cx + x * s, cy + y * s, w * s, h * s); };
+      circ(0, 0, 15, '#fff8eb');
+      circ(0, 0, 11, '#eadbc3');
+      switch (id) {
+        case 'pomegranate': circ(0, -2, 11, '#b3142c'); circ(-3, -5, 2, '#ff6b7a'); rect(-2, -14, 4, 3, '#7a4a1d'); break;
+        case 'pomelo': circ(0, -2, 12, '#d9e27a'); circ(-3, -4, 2, '#f4f7b8'); break;
+        case 'pear': circ(0, 2, 8, '#b9d45a'); circ(0, -7, 5, '#c8e06a'); rect(-1, -13, 2, 4, '#6b4a22'); break;
+        case 'mandarin': circ(0, -1, 10, '#ff9a1f'); circ(0, -1, 8, '#ffb347'); rect(0, -12, 4, 3, '#3f8f3a'); break;
+        case 'potato_fried': circ(-6, -1, 6, '#e5b24a'); circ(5, 1, 6, '#e5b24a'); circ(0, -5, 5, '#e5b24a'); break;
+        case 'potato_boiled': circ(-6, -1, 6, '#f1e3b0'); circ(5, 1, 6, '#f1e3b0'); circ(0, -5, 5, '#f1e3b0'); break;
+        case 'potato_stewed': circ(-6, -1, 6, '#b97b45'); circ(5, 1, 6, '#b97b45'); circ(0, -5, 5, '#b97b45'); break;
+        case 'garlic_fresh': circ(0, -1, 9, '#fbf7ea'); rect(-1, -12, 2, 4, '#a7c27a'); break;
+        case 'camembert': circ(0, 0, 11, '#f3ead0'); circ(0, 0, 8, '#fff8e6'); break;
+        case 'hot_pepper': rect(-8, -2, 16, 4, '#c62828'); rect(7, -4, 3, 3, '#2e7d32'); break;
+        case 'mustard': rect(-9, -4, 18, 12, '#f2c200'); rect(-9, -4, 18, 3, '#8a5a2b'); break;
+        case 'garlic_cooked': circ(0, -1, 9, '#d9b98a'); circ(-3, -3, 2, '#8c6a3f'); break;
+        case 'hummus': circ(0, 0, 11, '#e9cf9c'); circ(0, 0, 7, '#dcbc80'); break;
+        case 'persimmon': circ(0, -1, 10, '#ff7a1a'); rect(-2, -12, 4, 3, '#3f8f3a'); break;
+        case 'blue_cheese': rect(-9, -4, 18, 10, '#f5eedb'); circ(-3, 0, 1.5, '#4a6fa5'); circ(3, 2, 1.5, '#4a6fa5'); break;
+        case 'raisins': circ(-4, -2, 3, '#5a2d0c'); circ(3, -3, 3, '#4a2208'); circ(0, 3, 3, '#5a2d0c'); break;
+        case 'apricots': circ(-4, 0, 5, '#f5a25a'); circ(5, 0, 5, '#f7b06c'); break;
+        case 'dates': circ(-5, 0, 4, '#7a4420'); circ(4, 1, 4, '#6b3a1a'); break;
+        case 'mushrooms': circ(0, -2, 8, '#d8c7a0'); rect(-2, 0, 4, 7, '#efe5cc'); break;
+        case 'peas': circ(-5, 0, 4, '#5c9e3e'); circ(0, 1, 4, '#6fb84b'); circ(5, 0, 4, '#5c9e3e'); break;
+        default: circ(0, 0, 8, '#ccc');
+      }
+    }
+
+    function drawItemPreview(item) {
+      if (item.label) {
+        previewCanvas.width = 200; previewCanvas.height = 200;
+        pCtx.clearRect(0, 0, 200, 200);
+        drawFood(pCtx, item.id, 100, 100, 4);
+      } else {
+        previewCanvas.width = 48; previewCanvas.height = 48;
+        drawItemPreview(item);
+      }
+    }
+
+    function drawLabel(item) {
+      const x = item.x, y = item.y;
+      ctx.fillStyle = '#fff8eb';
+      ctx.fillRect(x - 50, y - 46, 100, 22);
+      ctx.strokeStyle = '#4a2e1d';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 50, y - 46, 100, 22);
+      ctx.fillStyle = '#3a2318';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(item.label, x, y - 31);
+    }
+
+    function drawFlowerTable(item, isNear) {
+      const x = item.x;
+      const y = item.y;
+      if (item.label) {
+        ctx.fillStyle = '#b8c0c6';
+        ctx.fillRect(x - 44, y - 1, 10, 2);
+        ctx.fillRect(x - 36, y - 4, 2, 8);
+        ctx.fillRect(x - 34, y - 4, 2, 3);
+        ctx.fillRect(x + 34, y - 1, 10, 2);
+        ctx.fillRect(x + 30, y - 4, 4, 8);
+        drawFood(ctx, item.id, x, y, 2);
+        if (item.resolved) {
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(item.status === 'loved' ? '💖' : '✅', x + 22, y - 22);
+        }
+        return;
+      }
+
+      // Тінь столика
+      ctx.fillStyle = 'rgba(58, 35, 24, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 14, 19, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Дерев'яний столик/тумба
+      ctx.fillStyle = '#6f452b';
+      ctx.fillRect(x - 16, y - 4, 32, 17);
+      ctx.fillStyle = '#9c6844';
+      ctx.fillRect(x - 18, y - 10, 36, 9);
+      ctx.fillStyle = '#b8845d';
+      ctx.fillRect(x - 16, y - 9, 32, 4);
+
+      // Підсвітка, якщо гравець поруч
+      if (isNear && !item.resolved) {
+        ctx.strokeStyle = '#ffe175';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 20, y - 12, 40, 27);
+      }
+
+      // Букет на столику
+      if (item.photoObj && item.photoObj.complete && item.photoObj.naturalWidth) {
+        const ph = item.photoObj;
+        const sc = Math.min(40 / ph.naturalWidth, 40 / ph.naturalHeight);
+        const pw = ph.naturalWidth * sc, phh = ph.naturalHeight * sc;
+        ctx.save();
+        ctx.shadowColor = 'rgba(58, 35, 24, 0.6)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 2;
+        ctx.drawImage(ph, x - pw / 2, y - 14 - phh, pw, phh);
+        ctx.restore();
+      } else if (item.label) {
+        drawLabel(item);
+      } else {
+        drawFlowerSprite(ctx, item.type, x, y - 14, 2);
+      }
+
+      // Позначка стану (сердечко / галочка)
+      if (item.resolved) {
+        ctx.font = 'bold 14px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(item.status === 'loved' ? '💖' : '✅', x + 13, y - 20);
+      } else if (isNear) {
+        // Анімована підказка «!»
+        const bob = Math.sin(state.animTime * 8) * 3;
+        ctx.fillStyle = '#fff8eb';
+        ctx.fillRect(x - 10, y - 46 + bob, 20, 18);
+        ctx.strokeStyle = '#4a2e1d';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x - 10, y - 46 + bob, 20, 18);
+        ctx.fillStyle = '#d64564';
+        ctx.font = 'bold 13px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', x, y - 32 + bob);
+      }
+    }
+
+    function drawPlayer() {
+      const x = Math.round(player.x);
+      const y = Math.round(player.y);
+      const bob = player.moving ? Math.abs(Math.sin(player.stepTimer * 12)) * 2 : 0;
+      const legSwing = player.moving ? Math.sin(player.stepTimer * 12) * 3 : 0;
+
+      // Тінь
+      ctx.fillStyle = 'rgba(58, 35, 24, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(x, y + 11, 10, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ноги
+      ctx.fillStyle = '#334e68';
+      ctx.fillRect(x - 6, y + 2 + legSwing * 0.5, 5, 9);
+      ctx.fillRect(x + 1, y + 2 - legSwing * 0.5, 5, 9);
+
+      // Черевики
+      ctx.fillStyle = '#3b2416';
+      ctx.fillRect(x - 6, y + 9 + legSwing * 0.5, 5, 3);
+      ctx.fillRect(x + 1, y + 9 - legSwing * 0.5, 5, 3);
+
+      // Светр/куртка
+      ctx.fillStyle = '#5c8d7a';
+      ctx.fillRect(x - 8, y - 9 - bob, 16, 13);
+      ctx.fillStyle = '#7bb09b';
+      ctx.fillRect(x - 6, y - 8 - bob, 12, 4);
+
+      // Голова
+      ctx.fillStyle = '#f7d2b4';
+      ctx.fillRect(x - 7, y - 21 - bob, 14, 13);
+
+      // Волосся
+      ctx.fillStyle = '#4f3322';
+      ctx.fillRect(x - 8, y - 23 - bob, 16, 6);
+      if (player.dir === 'up') {
+        ctx.fillRect(x - 8, y - 19 - bob, 16, 9);
+      } else {
+        // Очі залежно від напрямку
+        ctx.fillStyle = '#2b1810';
+        const eyeOffset = player.dir === 'left' ? -2 : player.dir === 'right' ? 2 : 0;
+        ctx.fillRect(x - 4 + eyeOffset, y - 15 - bob, 2, 3);
+        ctx.fillRect(x + 2 + eyeOffset, y - 15 - bob, 2, 3);
+      }
+    }
+
+    function drawParticles() {
+      state.particles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.font = '14px sans-serif';
+        ctx.textAlign = 'center';
+        const icon = p.type === 'heart' ? '💖' : p.type === 'sneeze' ? '🤧' : '✨';
+        ctx.fillText(icon, p.x, p.y);
+        ctx.restore();
+      });
+    }
+
+    // =========================================================================
+    // ОНОВЛЕННЯ ЛОГІКИ ТА ГОЛОВНИЙ ЦИКЛ
+    // =========================================================================
+
+    function update(dt) {
+      state.animTime += dt;
+
+      if (state.toastTimer > 0) {
+        state.toastTimer -= dt;
+        if (state.toastTimer <= 0) {
+          toastEl.classList.add('hidden');
+        }
+      }
+
+      if (state.shakeTimer > 0) {
+        state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+      }
+
+      // Оновлення частинок
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 60 * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      if (state.mode !== 'play') {
+        player.moving = false;
+        return;
+      }
+
+      let dx = 0;
+      let dy = 0;
+      if (keys.up) dy -= 1;
+      if (keys.down) dy += 1;
+      if (keys.left) dx -= 1;
+      if (keys.right) dx += 1;
+
+      if (dx !== 0 || dy !== 0) {
+        const len = Math.hypot(dx, dy);
+        dx /= len;
+        dy /= len;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          player.dir = dx < 0 ? 'left' : 'right';
+        } else {
+          player.dir = dy < 0 ? 'up' : 'down';
+        }
+
+        const nextX = player.x + dx * player.speed * dt;
+        const nextY = player.y + dy * player.speed * dt;
+
+        // Окремо перевіряємо X та Y, щоб гравець плавно ковзав уздовж столиків
+        if (!isColliding(nextX, player.y)) player.x = nextX;
+        if (!isColliding(player.x, nextY)) player.y = nextY;
+
+        player.moving = true;
+        player.stepTimer += dt;
+      } else {
+        player.moving = false;
+      }
+    }
+
+    function render() {
+      ctx.save();
+      if (state.shakeTimer > 0) {
+        const sx = (Math.random() - 0.5) * 6;
+        const sy = (Math.random() - 0.5) * 6;
+        ctx.translate(sx, sy);
+      }
+
+      ctx.imageSmoothingEnabled = false;
+      drawFloorAndWalls();
+      if (curRoom === 1) drawFoodTable();
+
+      const nearItem = state.mode === 'play' ? getNearbyItem() : null;
+
+      // Сортування по Y для правильного перекриття (глибина)
+      const drawables = [
+        { y: player.y + 8, draw: () => drawPlayer() },
+        ...state.items.map(it => ({
+          y: it.y,
+          draw: () => drawFlowerTable(it, nearItem && nearItem.id === it.id)
+        }))
+      ];
+      drawables.sort((a, b) => a.y - b.y);
+      drawables.forEach(d => d.draw());
+
+      drawParticles();
+      ctx.restore();
+    }
+
+    function gameLoop(ts) {
+      if (!state.lastTime) state.lastTime = ts;
+      const dt = Math.min(0.05, (ts - state.lastTime) / 1000);
+      state.lastTime = ts;
+
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+
+    window.addEventListener('keydown', (e) => {
+      const code = e.code;
+      if (['ArrowUp', 'KeyW'].includes(code)) { keys.up = true; e.preventDefault(); }
+      if (['ArrowDown', 'KeyS'].includes(code)) { keys.down = true; e.preventDefault(); }
+      if (['ArrowLeft', 'KeyA'].includes(code)) { keys.left = true; e.preventDefault(); }
+      if (['ArrowRight', 'KeyD'].includes(code)) { keys.right = true; e.preventDefault(); }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const code = e.code;
+      if (['ArrowUp', 'KeyW'].includes(code)) keys.up = false;
+      if (['ArrowDown', 'KeyS'].includes(code)) keys.down = false;
+      if (['ArrowLeft', 'KeyA'].includes(code)) keys.left = false;
+      if (['ArrowRight', 'KeyD'].includes(code)) keys.right = false;
+    });
+
+    // D-pad для телефону і мишки
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dir = btn.dataset.dir;
+      const startMove = (e) => {
+        e.preventDefault();
+        keys[dir] = true;
+        btn.classList.add('active');
+      };
+      const stopMove = (e) => {
+        e.preventDefault();
+        keys[dir] = false;
+        btn.classList.remove('active');
+      };
+      btn.addEventListener('mousedown', startMove);
+      btn.addEventListener('mouseup', stopMove);
+      btn.addEventListener('mouseleave', stopMove);
+      btn.addEventListener('touchstart', startMove, { passive: false });
+      btn.addEventListener('touchend', stopMove, { passive: false });
+      btn.addEventListener('touchcancel', stopMove, { passive: false });
+    });
+
+
+    canvas.style.cursor = 'pointer';
+    canvas.addEventListener('click', (e) => {
+      if (state.mode !== 'play') return;
+      const b = canvas.getBoundingClientRect();
+      const x = (e.clientX - b.left) * VIEW_W / b.width;
+      const y = (e.clientY - b.top) * VIEW_H / b.height;
+      let best = null, bestD = 36;
+      for (const it of state.items) {
+        if (it.resolved) continue;
+        const d = Math.hypot(x - it.x, y - (it.y - 10));
+        if (d < bestD) { bestD = d; best = it; }
+      }
+      if (best) openItem(best);
+    });
+
+    // ---------- сторінки ----------
+    const PAGES=['page-start','page-lobby','page-map','page-room'];
+    let scene='start';
+    function showPage(id){ PAGES.forEach(p=>document.getElementById(p).hidden=(p!==id)); }
+
+    // ---------- теорія ----------
+    const THEORY_FLOWER = DATA.THEORY_FLOWER;
+    let THEORY = THEORY_FLOWER;
+    let theoryPage=0;
+    function renderTheory(){
+      document.getElementById('theory-title').textContent='Теорія '+(theoryPage+1)+'/'+THEORY.length;
+      const item=THEORY[theoryPage];
+      const tt=document.getElementById('theory-text');
+      if(typeof item==='string') tt.textContent=item;
+      else tt.innerHTML='<b class="block mb-2">'+item.t+'</b><ul class="list-disc pl-5 space-y-1">'+item.l.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+      document.getElementById('theory-prev').classList.toggle('hidden',theoryPage===0);
+      document.getElementById('theory-next').textContent=theoryPage===THEORY.length-1?'Зрозуміло':'Далі';
+    }
+    function closeTheory(){
+      document.getElementById('theory-screen').classList.add('hidden');
+      state.mode='play';
+    }
+
+    // ---------- лобі (як було) ----------
+    function drawHero(c,x,y,f){
+      const p=(dx,dy,w,h,col)=>{c.fillStyle=col;c.fillRect(x+dx*2,y+dy*2,w*2,h*2);};
+      const s=Math.round(Math.sin(f*4));
+      p(-4,-16,8,7,'#f1c29b');p(-5,-18,10,4,'#4a2e1d');p(-5,-14,2,4,'#4a2e1d');p(3,-14,2,4,'#4a2e1d');
+      p(-2,-12,1,2,'#2b1a12');p(1,-12,1,2,'#2b1a12');p(-5,-9,10,8,'#5f8fc9');p(-7,-8,2,6,'#5f8fc9');
+      p(5,-8,2,6,'#5f8fc9');p(-7,-2,2,2,'#f1c29b');p(5,-2,2,2,'#f1c29b');p(-4,-1,3,5,'#37405c');
+      p(1,-1,3,5,'#37405c');p(-4+s,4,3,2,'#2b1a12');p(1-s,4,3,2,'#2b1a12');
+    }
+    function drawLobby(){
+      cL.fillStyle='#f3e4cc';cL.fillRect(0,0,W,H);
+      cL.fillStyle='#eadbc3';for(let x=0;x<W;x+=40)cL.fillRect(x,0,2,H);
+      cL.fillStyle='#4a2e1d';cL.fillRect(120,50,300,290);
+      cL.fillStyle='#b8845d';cL.fillRect(128,58,284,274);
+      cL.fillStyle='#ffe08a';
+      for(let r=0;r<4;r++)for(let c=0;c<4;c++){ if(r===3&&(c===1||c===2))continue; cL.fillRect(150+c*64,84+r*58,36,36); }
+      cL.fillStyle='#4a2e1d';cL.fillRect(280,260,80,88);
+      cL.fillStyle='#7a4c30';cL.fillRect(100,334,340,10);
+      drawHero(cL,500,340,0);
+    }
+
+    // ---------- мапа поверху: 4 кімнати по колу + ліфт ----------
+    const ROOMS=[
+      {i:0,x:40,y:40,w:160,h:110,px:120,py:150},
+      {i:1,x:440,y:40,w:160,h:110,px:520,py:150},
+      {i:2,x:40,y:250,w:160,h:110,px:120,py:250},
+      {i:3,x:440,y:250,w:160,h:110,px:520,py:250}
+    ];
+    const ELEV={elev:true};
+    const doorsDone=[false,false,false,false];
+    const mp={x:320,y:330};
+    let mapFrame=0, mapLast=null;
+    function mapBlocked(x,y){
+      for(const r of ROOMS){ if(x>r.x-6&&x<r.x+r.w+6&&y>r.y-6&&y<r.y+r.h+6) return true; }
+      return Math.hypot(x-320,y-200)<52;
+    }
+    function showMapPop(html){
+      mapPop.innerHTML='<button class="x" data-act="close" aria-label="Закрити">✕</button>'+html;
+      mapPop.hidden=false;
+    }
+    function hideMapPop(){ mapPop.hidden=true; mapPop.innerHTML=''; }
+    function nearestTarget(){
+      for(const r of ROOMS){ if(Math.hypot(mp.x-r.px,mp.y-r.py)<45) return r; }
+      if(Math.hypot(mp.x-320,mp.y-200)<75) return ELEV;
+      return null;
+    }
+    function openTarget(t){
+      mapLast=t;
+      if(t===ELEV){
+        const all=doorsDone.every(Boolean);
+        showMapPop('<h3>Ліфт</h3><p>'+(all?'Ліфт на наступний поверх ще не готовий.':'Ліфт відкриється, коли пройдеш усі кімнати цього поверху.')+'</p><div class="btns"><button class="retro-btn btn-cream" data-act="close">Назад</button></div>');
+      }else if(doorsDone[t.i]){
+        showMapPop('<h3>Пройдено</h3><p>Ця кімната вже пройдена.</p><div class="btns"><button class="retro-btn btn-cream" data-act="close">Назад</button></div>');
+      }else{
+        showMapPop('<h3>Кімната</h3><p>Зайти сюди?</p><div class="btns"><button class="retro-btn btn-cream" data-act="close">Ні</button><button class="retro-btn btn-green" data-act="enter">Зайти</button></div>');
+      }
+    }
+    function mapInteract(){
+      if(!mapPop.hidden) return;
+      const t=nearestTarget();
+      if(t) openTarget(t);
+    }
+    function mapStep(dt){
+      if(!mapPop.hidden) return;
+      const dx=(keys.right?1:0)-(keys.left?1:0), dy=(keys.down?1:0)-(keys.up?1:0);
+      if(dx||dy){
+        const L=Math.hypot(dx,dy), sp=150*dt;
+        const nx=mp.x+dx/L*sp, ny=mp.y+dy/L*sp;
+        if(nx>12&&nx<628&&!mapBlocked(nx,mp.y)) mp.x=nx;
+        if(ny>12&&ny<388&&!mapBlocked(mp.x,ny)) mp.y=ny;
+        mapFrame+=dt*8;
+      }
+    }
+    function mapDraw(){
+      const c=cM;
+      c.fillStyle='#c9a57a';c.fillRect(0,0,W,H);
+      c.fillStyle='#b98a5a';for(let y=0;y<H;y+=32)c.fillRect(0,y,W,2);
+      c.fillStyle='#e6d2b0';c.fillRect(20,20,600,360);
+      c.fillStyle='#c9a57a';for(let y=0;y<H;y+=32)c.fillRect(20,y,600,2);
+      for(const r of ROOMS){
+        c.fillStyle='#4a2e1d';c.fillRect(r.x-4,r.y-4,r.w+8,r.h+8);
+        c.fillStyle=doorsDone[r.i]?'#b6d8a8':'#fff8eb';c.fillRect(r.x,r.y,r.w,r.h);
+        c.fillStyle='#7a4c30';c.fillRect(r.px-14,r.py-4,28,8);
+        c.fillStyle='#4a2e1d';c.font='28px VT323, monospace';c.textAlign='center';
+        c.fillText(String(r.i+1),r.x+r.w/2,r.y+r.h/2+10);
+      }
+      c.fillStyle='#4a2e1d';c.beginPath();c.arc(320,200,52,0,Math.PI*2);c.fill();
+      c.fillStyle='#b8c4cc';c.beginPath();c.arc(320,200,44,0,Math.PI*2);c.fill();
+      c.fillStyle='#7a8a95';c.fillRect(300,176,40,48);
+      c.fillStyle='#fff8eb';c.font='16px VT323, monospace';c.fillText('ліфт',320,262);
+      drawHero(c,mp.x,mp.y,mapFrame);
+      document.getElementById('mapStatus').textContent='Пройдено: '+doorsDone.filter(Boolean).length+'/4';
+    }
+
+    // ---------- перехід між сценами ----------
+    function goStart(){ scene='start'; showPage('page-start'); }
+    function goLobby(){ scene='lobby'; showPage('page-lobby'); drawLobby(); }
+    function goMap(){
+      scene='map'; showPage('page-map');
+      mp.x=320; mp.y=330; mapLast=null; hideMapPop();
+    }
+    function setRoomContent(i){
+      curRoom = i;
+      if (i === 1) {
+        POOL_OK = OK_FOOD; POOL_NO = NO_FOOD; THEORY = THEORY_FOOD;
+        document.getElementById('hud-icon').textContent = '🍽️';
+        document.getElementById('mission-text').innerHTML = 'Мета: вибрати <b>3</b> страви, які вона їсть і любить';
+      } else {
+        POOL_OK = OK_POOL; POOL_NO = NO_POOL; THEORY = THEORY_FLOWER;
+        document.getElementById('hud-icon').textContent = '💐';
+        document.getElementById('mission-text').innerHTML = 'Мета: вибрати <b>3</b> правильні букети';
+      }
+    }
+    function enterRoom(r){
+      if(r.i>1){
+        showMapPop('<h3>Ще в роботі</h3><p>Ця кімната поки порожня.</p><div class="btns"><button class="retro-btn btn-cream" data-act="close">Назад</button></div>');
+        return;
+      }
+      setRoomContent(r.i);
+      hideMapPop();
+      scene='room'; showPage('page-room');
+      resetGame();
+      state.mode='theory';
+      theoryPage=0; renderTheory();
+      document.getElementById('theory-screen').classList.remove('hidden');
+    }
+    function exitRoom(done){
+      if(done) doorsDone[curRoom]=true;
+      state.mode='start';
+      winScreen.classList.add('hidden');
+      loseScreen.classList.add('hidden');
+      dialogOverlay.classList.add('hidden');
+      toastEl.classList.add('hidden');
+      document.getElementById('theory-screen').classList.add('hidden');
+      goMap();
+      mp.x=120; mp.y=200; mapLast=null;
+      if(doorsDone.every(Boolean)){
+        showMapPop('<h3>Поверх пройдено!</h3><p>Ти склала екзамени на цьому поверсі.</p><div class="btns"><button class="retro-btn btn-green" data-act="close">Далі</button></div>');
+      }
+    }
+
+    mapPop.addEventListener('click',e=>{
+      const act=e.target.dataset&&e.target.dataset.act;
+      if(!act) return;
+      if(act==='close') hideMapPop();
+      if(act==='enter'){
+        const r=mapLast;
+        if(r&&r!==ELEV) enterRoom(r);
+      }
+    });
+    cvM.style.cursor='pointer';
+    cvM.addEventListener('click',e=>{
+      if(scene!=='map'||!mapPop.hidden) return;
+      const b=cvM.getBoundingClientRect();
+      const x=(e.clientX-b.left)*W/b.width, y=(e.clientY-b.top)*H/b.height;
+      const hit=ROOMS.find(r=>x>r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h);
+      if(hit){ openTarget(hit); return; }
+      if(Math.hypot(x-320,y-200)<52) openTarget(ELEV);
+    });
+    document.getElementById('startBtn').addEventListener('click',goLobby);
+    document.getElementById('enterBtn').addEventListener('click',goMap);
+    document.getElementById('theory-x').addEventListener('click',closeTheory);
+    document.getElementById('theory-next').addEventListener('click',()=>{
+      if(theoryPage===THEORY.length-1) closeTheory(); else { theoryPage++; renderTheory(); }
+    });
+    document.getElementById('theory-prev').addEventListener('click',()=>{ if(theoryPage>0){ theoryPage--; renderTheory(); } });
+    document.getElementById('btn-to-map').addEventListener('click',()=>exitRoom(false));
+    document.getElementById('btn-win-restart').addEventListener('click',()=>exitRoom(true));
+    document.getElementById('btn-restart-top').addEventListener('click',resetGame);
+    document.getElementById('btn-lose-restart').addEventListener('click',resetGame);
+    document.getElementById('btn-take').addEventListener('click',()=>handleChoice(true));
+    document.getElementById('btn-skip').addEventListener('click',()=>handleChoice(false));
+    document.getElementById('btn-close-dialog').addEventListener('click',closeDialog);
+
+    // ---------- головний цикл ----------
+    let lastT=0;
+    function loop(ts){
+      if(!lastT) lastT=ts;
+      const dt=Math.min(0.05,(ts-lastT)/1000); lastT=ts;
+      if(scene==='map'){ mapStep(dt); mapDraw(); }
+      else if(scene==='room'){ update(dt); render(); }
+      requestAnimationFrame(loop);
+    }
+    goStart();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
